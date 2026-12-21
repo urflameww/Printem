@@ -38,8 +38,11 @@ Requires **.NET 8 SDK** (`net8.0-windows`) on Windows.
 # Build Release
 dotnet build -c Release
 
-# Publish self-contained single-file x64 executable
-dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
+# Smallest single-file EXE (~7.2 MB, requires .NET 8 Desktop Runtime on target PC)
+dotnet publish Printem.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true
+
+# Self-contained single-file EXE (~66.3 MB, no .NET runtime required)
+dotnet publish Printem.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true
 ```
 
 Optional CLI arguments:

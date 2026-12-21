@@ -3188,6 +3188,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable, ID
         (DeletePresetCommand as AsyncRelayCommand<PrintPreset>)?.RaiseCanExecuteChanged();
         (ClearRecentFilesCommand as AsyncRelayCommand)?.RaiseCanExecuteChanged();
         (OpenRecentFileCommand as AsyncRelayCommand<string>)?.RaiseCanExecuteChanged();
+        (RegisterPdfOpenerCommand as RelayCommand)?.RaiseCanExecuteChanged();
+        (UnregisterPdfOpenerCommand as RelayCommand)?.RaiseCanExecuteChanged();
     }
 
     private static int NormalizePagesPerSheet(int value) => value switch
