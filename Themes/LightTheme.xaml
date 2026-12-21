@@ -1,0 +1,57 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Light Theme Semantic Design Tokens (Crisp neutral surfaces, zero decorative gradients) -->
+    <Color x:Key="CanvasBgColor">#F4F5F7</Color>
+    <Color x:Key="AppBgColor">#F8FAFC</Color>
+    <Color x:Key="HeaderBgColor">#FFFFFF</Color>
+    <Color x:Key="SidebarBgColor">#FFFFFF</Color>
+    <Color x:Key="CardBgColor">#F8FAFC</Color>
+    <Color x:Key="InputBgColor">#FFFFFF</Color>
+    <Color x:Key="DropdownBgColor">#FFFFFF</Color>
+    <Color x:Key="PillBgColor">#FFFFFF</Color>
+    <Color x:Key="BorderSubtleColor">#E2E8F0</Color>
+    <Color x:Key="BorderStrongColor">#CBD5E1</Color>
+    <Color x:Key="TextPrimaryColor">#0F172A</Color>
+    <Color x:Key="TextSecondaryColor">#475569</Color>
+    <Color x:Key="TextMutedColor">#64748B</Color>
+    <Color x:Key="ButtonBgColor">#FFFFFF</Color>
+    <Color x:Key="ButtonHoverColor">#F1F5F9</Color>
+    <Color x:Key="ButtonPressedColor">#E2E8F0</Color>
+    <Color x:Key="AccentBgColor">#2563EB</Color>
+    <Color x:Key="AccentHoverColor">#1D4ED8</Color>
+    <Color x:Key="AccentTextColor">#FFFFFF</Color>
+    <Color x:Key="AccentSubtleColor">#EFF6FF</Color>
+    <Color x:Key="SuccessColor">#059669</Color>
+    <Color x:Key="WarningColor">#D97706</Color>
+    <Color x:Key="ErrorColor">#DC2626</Color>
+    <Color x:Key="MarginGuideColor">#0284C7</Color>
+    <Color x:Key="BleedGuideColor">#E11D48</Color>
+
+    <SolidColorBrush x:Key="CanvasBg" Color="{StaticResource CanvasBgColor}" />
+    <SolidColorBrush x:Key="AppBg" Color="{StaticResource AppBgColor}" />
+    <SolidColorBrush x:Key="HeaderBg" Color="{StaticResource HeaderBgColor}" />
+    <SolidColorBrush x:Key="SidebarBg" Color="{StaticResource SidebarBgColor}" />
+    <SolidColorBrush x:Key="CardBg" Color="{StaticResource CardBgColor}" />
+    <SolidColorBrush x:Key="InputBg" Color="{StaticResource InputBgColor}" />
+    <SolidColorBrush x:Key="DropdownBg" Color="{StaticResource DropdownBgColor}" />
+    <SolidColorBrush x:Key="PillBg" Color="{StaticResource PillBgColor}" />
+    <SolidColorBrush x:Key="BorderSubtle" Color="{StaticResource BorderSubtleColor}" />
+    <SolidColorBrush x:Key="BorderStrong" Color="{StaticResource BorderStrongColor}" />
+    <SolidColorBrush x:Key="TextPrimary" Color="{StaticResource TextPrimaryColor}" />
+    <SolidColorBrush x:Key="TextSecondary" Color="{StaticResource TextSecondaryColor}" />
+    <SolidColorBrush x:Key="TextMuted" Color="{StaticResource TextMutedColor}" />
+    <SolidColorBrush x:Key="ButtonBg" Color="{StaticResource ButtonBgColor}" />
+    <SolidColorBrush x:Key="ButtonHover" Color="{StaticResource ButtonHoverColor}" />
+    <SolidColorBrush x:Key="ButtonPressed" Color="{StaticResource ButtonPressedColor}" />
+    <SolidColorBrush x:Key="AccentBg" Color="{StaticResource AccentBgColor}" />
+    <SolidColorBrush x:Key="AccentHover" Color="{StaticResource AccentHoverColor}" />
+    <SolidColorBrush x:Key="AccentText" Color="{StaticResource AccentTextColor}" />
+    <SolidColorBrush x:Key="AccentSubtle" Color="{StaticResource AccentSubtleColor}" />
+    <SolidColorBrush x:Key="SuccessBrush" Color="{StaticResource SuccessColor}" />
+    <SolidColorBrush x:Key="WarningBrush" Color="{StaticResource WarningColor}" />
+    <SolidColorBrush x:Key="ErrorBrush" Color="{StaticResource ErrorColor}" />
+    <SolidColorBrush x:Key="MarginGuideBrush" Color="{StaticResource MarginGuideColor}" />
+    <SolidColorBrush x:Key="BleedGuideBrush" Color="{StaticResource BleedGuideColor}" />
+
+</ResourceDictionary>

@@ -1,0 +1,36 @@
+# .NET / WPF build outputs
+bin/
+obj/
+publish/
+out/
+Release/
+Debug/
+TestResults/
+*.nupkg
+*.snupkg
+
+# Visual Studio / IDE
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.sln.docstates
+*.cache
+
+# Documents, archives & logs
+*.pdf
+*.xps
+*.zip
+*.log
+logs/
+
+# OS & thumbnails
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Keep Printem brand assets
+!Assets/
+!Assets/printem_logo.png
+!Assets/printem_logo.ico
