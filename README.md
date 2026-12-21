@@ -6,7 +6,7 @@ Printem prepares slides, documents, images, and source files for clean physical 
 
 ---
 
-## Features
+## Download`r`n`r`n[Download latest release](https://github.com/urflameww/Printem/releases/latest)`r`n`r`n## Features
 
 - **Dark-first, quiet workspace** — High-contrast `#0f0f0f` dark theme and matching `#f4f5f7` light theme with instant runtime switching.
 - **Multi-format input** — Open or drag-and-drop PDFs, raster images, text/code/markdown files, and optional Office/HTML/XPS documents.
@@ -19,7 +19,7 @@ Printem prepares slides, documents, images, and source files for clean physical 
 
 ---
 
-## Supported Inputs
+## Download`r`n`r`n[Download latest release](https://github.com/urflameww/Printem/releases/latest)`r`n`r`n## Supported Inputs
 
 | Category | Extensions / Notes |
 |----------|--------------------|
@@ -30,7 +30,7 @@ Printem prepares slides, documents, images, and source files for clean physical 
 
 ---
 
-## Build & Publish
+## Download`r`n`r`n[Download latest release](https://github.com/urflameww/Printem/releases/latest)`r`n`r`n## Build & Publish
 
 Requires **.NET 8 SDK** (`net8.0-windows`) on Windows.
 
@@ -56,7 +56,7 @@ Under **App / Tray / Startup** (or `Ctrl+K` Command Palette):
 
 ---
 
-## Keyboard Shortcuts
+## Download`r`n`r`n[Download latest release](https://github.com/urflameww/Printem/releases/latest)`r`n`r`n## Keyboard Shortcuts
 
 | Shortcut | Action |
 |----------|--------|
@@ -71,7 +71,7 @@ Under **App / Tray / Startup** (or `Ctrl+K` Command Palette):
 
 ---
 
-## Local Data & Configuration
+## Download`r`n`r`n[Download latest release](https://github.com/urflameww/Printem/releases/latest)`r`n`r`n## Local Data & Configuration
 
 All application settings, presets, and logs are stored locally under:
 
