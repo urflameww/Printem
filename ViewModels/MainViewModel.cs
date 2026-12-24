@@ -56,6 +56,8 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable, ID
     private CancellationTokenSource? _previewDebounceCts;
     private CancellationTokenSource? _previewRenderCts;
     private CancellationTokenSource? _jobCts;
+    private readonly CancellationTokenSource _lifetimeCts = new();
+    private volatile bool _disposed;
     private string _lastPreviewStructureKey = string.Empty;
 
     private int _currentSheetIndex;
@@ -1489,7 +1491,7 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable, ID
         PopulatePrintersSync(settings.LastPrinterName);
         ApplyPrintJobSettings(settings.LastJobSettings, preservePrinter: true);
 
-        _ = LoadPresetsAndBoundsAsync();
+        _ = LoadPresetsAndBoundsAsync(_lifetimeCts.Token);
     }
 
     public async Task InitializeAsync(CancellationToken ct = default)
@@ -1514,12 +1516,16 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable, ID
         }
     }
 
-    private async Task LoadPresetsAndBoundsAsync()
+    private async Task LoadPresetsAndBoundsAsync(CancellationToken ct)
     {
         try
         {
-            await LoadPresetsInternalAsync(CancellationToken.None);
-            await RefreshPaperBoundsAsync(CancellationToken.None);
+            await LoadPresetsInternalAsync(ct);
+            await RefreshPaperBoundsAsync(ct);
+        }
+        catch (OperationCanceledException)
+        {
+            // Cancelled during shutdown
         }
         catch (Exception ex)
         {
@@ -1530,6 +1536,12 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable, ID
     private async Task LoadPresetsInternalAsync(CancellationToken ct)
     {
         IReadOnlyList<PrintPreset> presets = await _presetStore.LoadPresetsAsync(ct);
+        if (_disposed || ct.IsCancellationRequested ||
+            Application.Current?.Dispatcher?.HasShutdownStarted == true)
+        {
+            return;
+        }
+
         Presets.Clear();
         foreach (PrintPreset preset in presets)
         {
@@ -1557,24 +1569,33 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable, ID
     {
         try
         {
-            AppSettings existing = await _presetStore.LoadSettingsAsync(ct);
+            // Snapshot UI-bound state before any await so continuations never need the UI thread.
+            bool isDarkTheme = IsDarkTheme;
+            bool closeToTray = CloseToTray;
+            bool launchAtStartup = LaunchAtStartup;
+            bool startMinimizedInTray = StartMinimizedInTray;
+            List<string> recentFiles = RecentFiles.Take(MaxRecentFiles).ToList();
+            string printerName = PrinterName;
+            PrintJobSettings jobSettings = BuildPrintJobSettings();
+
+            AppSettings existing = await _presetStore.LoadSettingsAsync(ct).ConfigureAwait(false);
             var updated = existing with
             {
-                IsDarkTheme = IsDarkTheme,
-                CloseToTray = CloseToTray,
-                LaunchAtStartup = LaunchAtStartup,
-                StartMinimizedInTray = StartMinimizedInTray,
+                IsDarkTheme = isDarkTheme,
+                CloseToTray = closeToTray,
+                LaunchAtStartup = launchAtStartup,
+                StartMinimizedInTray = startMinimizedInTray,
                 WindowLeft = windowLeft ?? existing.WindowLeft,
                 WindowTop = windowTop ?? existing.WindowTop,
                 WindowWidth = windowWidth ?? existing.WindowWidth,
                 WindowHeight = windowHeight ?? existing.WindowHeight,
                 IsMaximized = isMaximized ?? existing.IsMaximized,
-                RecentFiles = RecentFiles.Take(MaxRecentFiles).ToList(),
-                LastPrinterName = string.IsNullOrWhiteSpace(PrinterName) ? existing.LastPrinterName : PrinterName,
-                LastJobSettings = BuildPrintJobSettings()
+                RecentFiles = recentFiles,
+                LastPrinterName = string.IsNullOrWhiteSpace(printerName) ? existing.LastPrinterName : printerName,
+                LastJobSettings = jobSettings
             };
 
-            await _presetStore.SaveSettingsAsync(updated, ct);
+            await _presetStore.SaveSettingsAsync(updated, ct).ConfigureAwait(false);
         }
         catch (OperationCanceledException)
         {
@@ -2784,6 +2805,11 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable, ID
         Dispatcher? appDispatcher = Application.Current?.Dispatcher;
         if (appDispatcher is not null && !appDispatcher.CheckAccess())
         {
+            if (appDispatcher.HasShutdownStarted || appDispatcher.HasShutdownFinished)
+            {
+                throw new OperationCanceledException(ct);
+            }
+
             return await appDispatcher.InvokeAsync(RenderOnCurrentThread, DispatcherPriority.Background, ct);
         }
 
@@ -3230,6 +3256,15 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable, ID
 
     public void Dispose()
     {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+        _lifetimeCts.Cancel();
+        _lifetimeCts.Dispose();
+
         _previewDebounceCts?.Cancel();
         _previewDebounceCts?.Dispose();
         _previewDebounceCts = null;
@@ -3245,6 +3280,15 @@ public sealed class MainViewModel : INotifyPropertyChanged, IAsyncDisposable, ID
 
     public async ValueTask DisposeAsync()
     {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+        _lifetimeCts.Cancel();
+        _lifetimeCts.Dispose();
+
         _previewDebounceCts?.Cancel();
         _previewDebounceCts?.Dispose();
         _previewDebounceCts = null;

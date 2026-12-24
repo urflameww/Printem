@@ -1,8 +1,23 @@
 # Printem
 
+![Printem Hero](docs/printem-banner.png)
+
 Open-source .NET 8 WPF print & imposition utility for Windows (`https://github.com/urflameww/Printem.git`).
 
 Printem prepares slides, documents, images, and source files for clean physical printing or PDF export—featuring live before/after split preview, dark-slide ink cleanup, N-up imposition, prepress marks, preflight checks, and reusable presets.
+
+---
+
+## Preview & Demo
+
+![Printem Live Demo](docs/printem-demo.gif)
+
+<details>
+<summary>Static UI screenshot (Before / After split preview)</summary>
+
+![Printem Split Preview](docs/printem-ui.png)
+
+</details>
 
 ---
 

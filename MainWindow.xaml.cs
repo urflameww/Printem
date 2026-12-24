@@ -78,7 +78,12 @@ public partial class MainWindow : Window
 
     public void RestoreFromTray()
     {
-        Dispatcher.Invoke(() =>
+        if (Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished)
+        {
+            return;
+        }
+
+        void RestoreCore()
         {
             if (!IsVisible)
             {
@@ -91,7 +96,16 @@ public partial class MainWindow : Window
             _viewModel.RestorePreviewIfNeeded();
             Activate();
             Focus();
-        });
+        }
+
+        if (Dispatcher.CheckAccess())
+        {
+            RestoreCore();
+        }
+        else
+        {
+            _ = Dispatcher.InvokeAsync(RestoreCore);
+        }
     }
 
     public void QuitApplication()
@@ -132,13 +146,32 @@ public partial class MainWindow : Window
 
     private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished)
+        {
+            return;
+        }
+
         if (e.PropertyName == nameof(MainViewModel.IsDarkTheme))
         {
-            Dispatcher.Invoke(() => ApplyTheme(_viewModel.IsDarkTheme));
+            if (Dispatcher.CheckAccess())
+            {
+                ApplyTheme(_viewModel.IsDarkTheme);
+            }
+            else
+            {
+                _ = Dispatcher.InvokeAsync(() => ApplyTheme(_viewModel.IsDarkTheme));
+            }
         }
         else if (e.PropertyName == nameof(MainViewModel.CurrentSheetIndex))
         {
-            Dispatcher.Invoke(() => ScrollToSheet(_viewModel.CurrentSheetIndex));
+            if (Dispatcher.CheckAccess())
+            {
+                ScrollToSheet(_viewModel.CurrentSheetIndex);
+            }
+            else
+            {
+                _ = Dispatcher.InvokeAsync(() => ScrollToSheet(_viewModel.CurrentSheetIndex));
+            }
         }
     }
 
@@ -506,6 +539,7 @@ public partial class MainWindow : Window
 
             if (confirm != MessageBoxResult.Yes)
             {
+                _allowClose = false;
                 e.Cancel = true;
                 return;
             }
@@ -548,10 +582,27 @@ public partial class MainWindow : Window
         try
         {
             bool isMaximized = WindowState == WindowState.Maximized;
-            Rect bounds = isMaximized ? RestoreBounds : new Rect(Left, Top, Width, Height);
-            _viewModel.SaveAppSettingsAsync(bounds.Left, bounds.Top, bounds.Width, bounds.Height, isMaximized)
-                .GetAwaiter()
-                .GetResult();
+            Rect bounds = WindowState != WindowState.Normal && RestoreBounds != Rect.Empty
+                ? RestoreBounds
+                : new Rect(Left, Top, Width, Height);
+
+            if (!double.IsFinite(bounds.Left) ||
+                !double.IsFinite(bounds.Top) ||
+                !double.IsFinite(bounds.Width) || bounds.Width <= 0 ||
+                !double.IsFinite(bounds.Height) || bounds.Height <= 0)
+            {
+                return;
+            }
+
+            using var timeoutCts = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+            Task saveTask = _viewModel.SaveAppSettingsAsync(
+                bounds.Left, bounds.Top, bounds.Width, bounds.Height, isMaximized, timeoutCts.Token);
+
+            if (!saveTask.Wait(TimeSpan.FromSeconds(2)))
+            {
+                timeoutCts.Cancel();
+                _logger.LogWarning("Shutdown", "Timed out waiting to persist window bounds on close.");
+            }
         }
         catch (Exception ex)
         {

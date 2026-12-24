@@ -38,6 +38,7 @@ public sealed class OsIntegrationService : IDisposable
     private WinForms.ContextMenuStrip? _trayMenu;
     private Drawing.Icon? _trayIconGraphic;
     private Mutex? _instanceMutex;
+    private bool _ownsMutex;
     private CancellationTokenSource? _pipeCts;
     private Task? _pipeServerTask;
     private bool _disposed;
@@ -88,6 +89,7 @@ public sealed class OsIntegrationService : IDisposable
             _instanceMutex = new Mutex(initiallyOwned: true, name: GetMutexName(), out bool createdNew);
             if (createdNew)
             {
+                _ownsMutex = true;
                 return false;
             }
 
@@ -686,13 +688,17 @@ public sealed class OsIntegrationService : IDisposable
         _pipeCts?.Dispose();
         _pipeCts = null;
 
-        try
+        if (_ownsMutex && _instanceMutex is not null)
         {
-            _instanceMutex?.ReleaseMutex();
-        }
-        catch
-        {
-            // Mutex may not have been owned if acquired elsewhere
+            try
+            {
+                _instanceMutex.ReleaseMutex();
+            }
+            catch (ApplicationException ex)
+            {
+                _logger.LogWarning("OsIntegration", "Mutex release warning during shutdown.", ex);
+            }
+            _ownsMutex = false;
         }
         _instanceMutex?.Dispose();
         _instanceMutex = null;

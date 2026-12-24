@@ -45,7 +45,7 @@ public partial class App : Application
             }
 
             _presetStore = new JsonPresetStore(_logger);
-            _initialSettings = _presetStore.LoadSettingsAsync().GetAwaiter().GetResult();
+            _initialSettings = Task.Run(() => _presetStore.LoadSettingsAsync()).GetAwaiter().GetResult();
             ApplyTheme(_initialSettings.IsDarkTheme);
 
             InitializeTrayIcon();
@@ -60,12 +60,11 @@ public partial class App : Application
             }
 
             MainWindow window = EnsureMainWindowCreated();
-            window.Show();
-
             if (initialFiles.Count > 0)
             {
                 window.Loaded += async (_, _) => await OpenInitialFilesAsync(window, initialFiles);
             }
+            window.Show();
         }
         catch (Exception ex)
         {
@@ -91,7 +90,7 @@ public partial class App : Application
             throw new InvalidOperationException("Core application services are not initialized.");
         }
 
-        AppSettings settings = _initialSettings ?? _presetStore.LoadSettingsAsync().GetAwaiter().GetResult();
+        AppSettings settings = _initialSettings ?? Task.Run(() => _presetStore.LoadSettingsAsync()).GetAwaiter().GetResult();
 
         IPrintSourceProvider[] providers =
         {
@@ -130,6 +129,7 @@ public partial class App : Application
             settings.WindowHeight,
             settings.IsMaximized);
 
+        mainWindow.Closed += (_, _) => _mainWindow = null;
         _mainWindow = mainWindow;
         MainWindow = mainWindow;
         return mainWindow;
@@ -153,13 +153,13 @@ public partial class App : Application
 
             _osIntegration.CreateTrayIcon(
                 res.Stream,
-                onShow: () => Dispatcher.Invoke(RestoreOrCreateMainWindow),
-                onOpenFile: () => Dispatcher.Invoke(() =>
+                onShow: () => DispatchIfAlive(() => RestoreOrCreateMainWindow()),
+                onOpenFile: () => DispatchIfAlive(() =>
                 {
                     MainWindow window = RestoreOrCreateMainWindow();
                     window.PromptAndOpenFiles();
                 }),
-                onExit: () => Dispatcher.Invoke(RequestApplicationExit));
+                onExit: () => DispatchIfAlive(RequestApplicationExit));
         }
         catch (Exception ex)
         {
@@ -174,11 +174,38 @@ public partial class App : Application
         return window;
     }
 
+    private void DispatchIfAlive(Action action)
+    {
+        if (Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished)
+        {
+            return;
+        }
+
+        if (Dispatcher.CheckAccess())
+        {
+            action();
+        }
+        else
+        {
+            _ = Dispatcher.InvokeAsync(action);
+        }
+    }
+
     private void OnPipeArgsReceived(IReadOnlyList<string> args)
     {
-        List<string> files = ExtractExistingFiles(args);
-        Dispatcher.InvokeAsync(async () =>
+        if (Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished)
         {
+            return;
+        }
+
+        List<string> files = ExtractExistingFiles(args);
+        _ = Dispatcher.InvokeAsync(async () =>
+        {
+            if (Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished)
+            {
+                return;
+            }
+
             MainWindow window = RestoreOrCreateMainWindow();
             if (files.Count > 0 && _mainViewModel is not null)
             {

@@ -211,6 +211,8 @@ public sealed class PdfSourceProvider : IPrintSourceProvider
 
             int targetW = Math.Max(16, (int)Math.Round(size.WidthPt * clampedDpi / 72.0));
             int targetH = Math.Max(16, (int)Math.Round(size.HeightPt * clampedDpi / 72.0));
+            int dimOne = Math.Min(targetW, targetH);
+            int dimTwo = Math.Max(targetW, targetH);
 
             return Task.Run<BitmapSource>(() =>
             {
@@ -224,7 +226,7 @@ public sealed class PdfSourceProvider : IPrintSourceProvider
                 lock (PdfiumLock)
                 {
                     ct.ThrowIfCancellationRequested();
-                    using var docReader = DocLib.Instance.GetDocReader(_filePath, new PageDimensions(targetW, targetH));
+                    using var docReader = DocLib.Instance.GetDocReader(_filePath, new PageDimensions(dimOne, dimTwo));
                     using var pageReader = docReader.GetPageReader(pageIndex);
                     width = pageReader.GetPageWidth();
                     height = pageReader.GetPageHeight();
