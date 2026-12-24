@@ -23,7 +23,19 @@ Printem prepares slides, documents, images, and source files for clean physical 
 
 ## Download
 
-[Download latest release](https://github.com/urflameww/Printem/releases/latest)
+| Build | Platform | Size | Requirements | Download |
+|-------|----------|------|--------------|----------|
+| **Standalone (`v1.0.1`)** | Windows x64 | `66.3 MB` | None (includes .NET 8 Runtime + PDFium) | [**Download `Printem.exe`**](https://github.com/urflameww/Printem/releases/latest/download/Printem.exe) |
+| **Framework-Dependent** | Windows x64 | `7.2 MB` | [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) | [Build from source](#build--publish) / [All Releases](https://github.com/urflameww/Printem/releases/latest) |
+
+<details>
+<summary>Release verification & why the standalone EXE is 66.3 MB</summary>
+
+- **Latest Release:** [`v1.0.1`](https://github.com/urflameww/Printem/releases/tag/v1.0.1)
+- **SHA-256 (`Printem.exe` standalone):** `4f5b190ae9e9ccfd161837e845e2a0b080fc1f5ce64578920eabe492644a2bcc`
+- **Why 66.3 MB?** The standalone single-file build bundles the full .NET 8 CLR (`coreclr.dll` + base libraries), WPF (`PresentationFramework.dll`, `PresentationCore.dll`, DirectX shaders), Windows Forms tray support, and native `pdfium.dll` (`4.74 MB`) so it runs offline with zero setup. Building with `--self-contained false` produces a **`7.2 MB`** EXE if `.NET 8 Desktop Runtime` is already installed.
+
+</details>
 
 ## Features
 
